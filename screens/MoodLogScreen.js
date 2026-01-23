@@ -1,125 +1,165 @@
 // screens/MoodLogScreen.js
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-} from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 
-const moods = ['Great', 'Good', 'Okay', 'Bad', 'Awful'];
+const moods = [
+  { label: 'Great', icon: 'sunny-outline' },
+  { label: 'Good', icon: 'happy-outline' },
+  { label: 'Okay', icon: 'remove-circle-outline' },
+  { label: 'Bad', icon: 'sad-outline' },
+  { label: 'Awful', icon: 'rainy-outline' },
+];
 
-const MoodLogScreen = ({ onMoodSaved }) => {
+export default function MoodLogScreen({ onMoodSaved }) {
   const [selectedMood, setSelectedMood] = useState('Good');
   const [note, setNote] = useState('');
 
-  const handleReflect = () => {
-    if (onMoodSaved) {
-      onMoodSaved(selectedMood, note); // 👈 send mood + note to App
-    }
-    // optional: clear the note after saving
-    // setNote('');
+  const canSave = useMemo(() => selectedMood && note.trim().length > 0, [selectedMood, note]);
+
+  const handleSave = () => {
+    if (!selectedMood) return;
+
+    onMoodSaved?.(selectedMood, note);
+    Alert.alert('Saved ✅', 'Your mood check-in has been added to Insights.');
+    setNote('');
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>How are you feeling today?</Text>
+      <Text style={styles.title}>Mood Log</Text>
+      <Text style={styles.subtitle}>Quick check-in for today</Text>
 
-      <View style={styles.chipsRow}>
-        {moods.map((mood) => (
-          <MoodChip
-            key={mood}
-            label={mood}
-            active={mood === selectedMood}
-            onPress={() => setSelectedMood(mood)}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>How are you feeling?</Text>
+
+        <View style={styles.moodGrid}>
+          {moods.map((m) => {
+            const active = m.label === selectedMood;
+            return (
+              <TouchableOpacity
+                key={m.label}
+                style={[styles.moodPill, active && styles.moodPillActive]}
+                onPress={() => setSelectedMood(m.label)}
+                activeOpacity={0.85}
+              >
+                <Ionicons
+                  name={m.icon}
+                  size={18}
+                  color={active ? '#fff' : colors.textMain}
+                />
+                <Text style={[styles.moodText, active && styles.moodTextActive]}>
+                  {m.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <Text style={styles.inputLabel}>What’s behind this feeling?</Text>
+        <View style={styles.textBox}>
+          <TextInput
+            placeholder="Write a few lines... (example: I’m tired and stressed from work)"
+            placeholderTextColor={colors.textSubtle}
+            multiline
+            value={note}
+            onChangeText={setNote}
+            style={styles.textInput}
           />
-        ))}
-      </View>
+        </View>
 
-      <View style={styles.textBox}>
-        <TextInput
-          placeholder="Describe your feelings..."
-          placeholderTextColor={colors.textSubtle}
-          multiline
-          value={note}
-          onChangeText={setNote}
-          style={styles.textInput}
-        />
-      </View>
+        <TouchableOpacity
+          style={[styles.saveBtn, !canSave && styles.saveBtnDisabled]}
+          onPress={handleSave}
+          disabled={!canSave}
+          activeOpacity={0.9}
+        >
+          <Ionicons name="checkmark-circle-outline" size={18} color="#fff" />
+          <Text style={styles.saveText}>Save check-in</Text>
+        </TouchableOpacity>
 
-      <TouchableOpacity style={styles.linkButton} onPress={handleReflect}>
-        <Text style={styles.linkText}>
-          Reflect on this day (mood: {selectedMood})
+        <Text style={styles.helper}>
+          Tip: even 1–2 sentences is enough. Your notes help Insights show patterns.
         </Text>
-      </TouchableOpacity>
+      </View>
     </View>
   );
-};
-
-const MoodChip = ({ label, active, onPress }) => (
-  <TouchableOpacity onPress={onPress}>
-    <View
-      style={[
-        styles.chip,
-        active && {
-          backgroundColor: colors.primary,
-          borderColor: colors.primary,
-        },
-      ]}
-    >
-      <Text
-        style={[
-          styles.chipText,
-          active && { color: '#FFFFFF', fontWeight: '500' },
-        ]}
-      >
-        {label}
-      </Text>
-    </View>
-  </TouchableOpacity>
-);
+}
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    paddingTop: 55,
-    paddingHorizontal: 24,
+    paddingTop: 40,
+    paddingHorizontal: 20,
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: '600',
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
     color: colors.textMain,
-    marginBottom: 16,
   },
-  chipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 24,
-  },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-  },
-  chipText: {
+  subtitle: {
     fontSize: 14,
-    color: colors.textMain,
+    color: colors.textSubtle,
+    marginTop: 4,
+    marginBottom: 14,
   },
-  textBox: {
-    width: '100%',
-    height: 220,
+  card: {
     borderRadius: 20,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 16,
+  },
+  cardTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.textMain,
+    marginBottom: 12,
+  },
+  moodGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginBottom: 14,
+  },
+  moodPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  moodPillActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  moodText: {
+    fontSize: 13,
+    color: colors.textMain,
+    fontWeight: '500',
+  },
+  moodTextActive: {
+    color: '#fff',
+  },
+  inputLabel: {
+    fontSize: 12,
+    color: colors.textSubtle,
+    marginTop: 6,
+    marginBottom: 8,
+  },
+  textBox: {
+    height: 160,
+    borderRadius: 16,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 12,
   },
   textInput: {
     flex: 1,
@@ -127,14 +167,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textMain,
   },
-  linkButton: {
+  saveBtn: {
     marginTop: 12,
+    backgroundColor: colors.primary,
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 8,
   },
-  linkText: {
-    color: colors.primary,
+  saveBtnDisabled: {
+    opacity: 0.5,
+  },
+  saveText: {
+    color: '#fff',
+    fontWeight: '700',
     fontSize: 14,
-    textDecorationLine: 'underline',
+  },
+  helper: {
+    marginTop: 10,
+    fontSize: 12,
+    color: colors.textSubtle,
+    lineHeight: 16,
   },
 });
-
-export default MoodLogScreen;

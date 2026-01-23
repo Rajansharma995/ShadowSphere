@@ -1,4 +1,3 @@
-// screens/SignupScreen.js
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
@@ -8,7 +7,7 @@ export default function SignupScreen({ onSignup, onSwitchToLogin }) {
   const [email, setEmail] = useState('');
 
   const handlePress = () => {
-    // ✅ must call onSignup(email, name)
+    //  must call onSignup(email, name)
     onSignup(email, name);
   };
 

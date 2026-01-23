@@ -1,4 +1,3 @@
-// screens/ShadowChatScreen.js
 import React, { useRef, useState } from "react";
 import {
   View,
@@ -26,7 +25,7 @@ export default function ShadowChatScreen({ onChatSaved }) {
   const [loading, setLoading] = useState(false);
   const listRef = useRef(null);
 
-  // ✅ Local Netlify Dev server
+  // Local Netlify Dev server
   const API_BASE = "http://localhost:8888";
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
