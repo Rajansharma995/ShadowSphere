@@ -7,7 +7,6 @@ export default function LoginScreen({ onLogin, onSwitchToSignup }) {
   const [name, setName] = useState('');
 
   const handlePress = () => {
-    // must call onLogin(email, name)
     onLogin(email, name);
   };
 

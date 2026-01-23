@@ -1,4 +1,3 @@
-// screens/MoodLogScreen.js
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,7 +21,7 @@ export default function MoodLogScreen({ onMoodSaved }) {
     if (!selectedMood) return;
 
     onMoodSaved?.(selectedMood, note);
-    Alert.alert('Saved ✅', 'Your mood check-in has been added to Insights.');
+    Alert.alert('Saved ', 'Your mood check-in has been added to Insights.');
     setNote('');
   };
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../theme/colors';
 
-// onNavigate comes from App.js (setActiveTab)
+// onNavigate comes from App.js 
 const HomeScreen = ({ onNavigate }) => {
   return (
     <View style={styles.container}>
