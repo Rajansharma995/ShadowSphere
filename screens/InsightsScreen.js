@@ -12,12 +12,20 @@ const moodScores = {
   Awful: 1,
 };
 
-const InsightsScreen = ({ lastMood, reflectionCount, lastTool, moodHistory }) => {
+const InsightsScreen = ({
+  lastMood,
+  reflectionCount,
+  lastTool,
+  moodHistory,
+  chatHistory,
+}) => {
   const moodText = lastMood || 'No mood logged yet';
+
   const reflectionsText =
     reflectionCount > 0
       ? `${reflectionCount} reflection${reflectionCount > 1 ? 's' : ''} logged`
       : 'No reflections yet';
+
   const toolText = lastTool || 'No tool used yet';
 
   const history = Array.isArray(moodHistory) ? moodHistory : [];
@@ -30,6 +38,10 @@ const InsightsScreen = ({ lastMood, reflectionCount, lastTool, moodHistory }) =>
     const trimmed = lastEntry.note.trim();
     lastNoteText = trimmed.length > 70 ? trimmed.slice(0, 67) + '...' : trimmed;
   }
+
+  // Latest chat message (from ShadowChat)
+  const chats = Array.isArray(chatHistory) ? chatHistory : [];
+  const latestMsg = chats.length ? chats[chats.length - 1] : null;
 
   return (
     <View style={styles.container}>
@@ -55,6 +67,7 @@ const InsightsScreen = ({ lastMood, reflectionCount, lastTool, moodHistory }) =>
                 );
               })}
             </View>
+
             <Text style={styles.chartCaption}>
               Higher bars represent better moods (Great / Good). Lower bars show tougher days.
             </Text>
@@ -62,6 +75,22 @@ const InsightsScreen = ({ lastMood, reflectionCount, lastTool, moodHistory }) =>
         ) : (
           <Text style={styles.chartEmptyText}>
             Log a few moods in the Mood Log to see your trend here.
+          </Text>
+        )}
+      </View>
+
+      {/* Latest ShadowChat (ALWAYS VISIBLE - not tied to moodHistory) */}
+      <View style={styles.chatCard}>
+        <Text style={styles.chatTitle}>Latest ShadowChat</Text>
+
+        {latestMsg ? (
+          <Text style={styles.chatText} numberOfLines={3}>
+            {latestMsg.role === 'user' ? 'You: ' : 'Shadow: '}
+            {latestMsg.content}
+          </Text>
+        ) : (
+          <Text style={styles.chatTextMuted}>
+            No chat messages yet. Try ShadowChat.
           </Text>
         )}
       </View>
@@ -88,7 +117,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    paddingTop: 40,
+    paddingTop: 55,
     paddingHorizontal: 24,
   },
   title: {
@@ -102,6 +131,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 16,
   },
+
+  // Chart
   chartContainer: {
     width: '100%',
     borderRadius: 20,
@@ -152,6 +183,34 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: 24,
   },
+
+  // Latest chat card (full width)
+  chatCard: {
+    width: '100%',
+    borderRadius: 16,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+    marginBottom: 16,
+  },
+  chatTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textMain,
+    marginBottom: 6,
+  },
+  chatText: {
+    fontSize: 14,
+    color: colors.textMain,
+    lineHeight: 20,
+  },
+  chatTextMuted: {
+    fontSize: 14,
+    color: colors.textSubtle,
+  },
+
+  // Cards grid
   cardsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
     paddingHorizontal: 24,
-    paddingTop: 40,
+    paddingTop: 55,
   },
   leftColumn: {
     alignItems: 'flex-start',

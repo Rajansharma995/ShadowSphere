@@ -1,131 +1,60 @@
 // screens/SignupScreen.js
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
 
-const SignupScreen = ({ onSignup, onSwitchToLogin }) => {
+export default function SignupScreen({ onSignup, onSwitchToLogin }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
 
-  const handlePressSignup = () => {
-    if (!email.trim()) {
-      return;
-    }
-    if (onSignup) {
-      onSignup(email, name);
-    }
+  const handlePress = () => {
+    // ✅ must call onSignup(email, name)
+    onSignup(email, name);
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Create your space</Text>
-      <Text style={styles.subtitle}>
-        Sign up to save your moods and reflections in ShadowSphere.
-      </Text>
+      <Text style={styles.title}>Create account ✨</Text>
+      <Text style={styles.subtitle}>Start your ShadowSphere journey</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.label}>Name</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="e.g. Alex"
-          placeholderTextColor={colors.textSubtle}
-          value={name}
-          onChangeText={setName}
-        />
+      <TextInput
+        style={styles.input}
+        placeholder="Full name"
+        placeholderTextColor={colors.textSubtle}
+        value={name}
+        onChangeText={setName}
+      />
 
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="you@example.com"
-          placeholderTextColor={colors.textSubtle}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={email}
-          onChangeText={setEmail}
-        />
+      <TextInput
+        style={styles.input}
+        placeholder="Email address"
+        placeholderTextColor={colors.textSubtle}
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+      />
 
-        <TouchableOpacity style={styles.primaryButton} onPress={handlePressSignup}>
-          <Text style={styles.primaryButtonText}>Sign up</Text>
-        </TouchableOpacity>
-      </View>
+      <TouchableOpacity style={styles.button} onPress={handlePress}>
+        <Text style={styles.buttonText}>Sign up</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity onPress={onSwitchToLogin}>
-        <Text style={styles.switchText}>
-          Already have an account? <Text style={styles.switchLink}>Log in</Text>
-        </Text>
+        <Text style={styles.link}>Already have an account? Log in</Text>
       </TouchableOpacity>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    paddingTop: 80,
-    paddingHorizontal: 24,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: colors.textMain,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: colors.textSubtle,
-    marginTop: 4,
-    marginBottom: 24,
-  },
-  card: {
-    borderRadius: 20,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 12,
-    color: colors.textSubtle,
-    marginTop: 8,
-  },
+  container: { flex: 1, backgroundColor: colors.background, justifyContent: 'center', padding: 24 },
+  title: { fontSize: 24, fontWeight: '600', color: colors.textMain, marginBottom: 8 },
+  subtitle: { fontSize: 14, color: colors.textSubtle, marginBottom: 24 },
   input: {
-    marginTop: 4,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: 14,
-    color: colors.textMain,
+    borderWidth: 1, borderColor: colors.border, borderRadius: 12,
+    padding: 14, marginBottom: 12, color: colors.textMain, backgroundColor: colors.card,
   },
-  primaryButton: {
-    marginTop: 16,
-    borderRadius: 999,
-    backgroundColor: colors.primary,
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  switchText: {
-    fontSize: 13,
-    color: colors.textSubtle,
-    textAlign: 'center',
-  },
-  switchLink: {
-    color: colors.primary,
-    fontWeight: '500',
-  },
+  button: { backgroundColor: colors.primary, padding: 14, borderRadius: 12, alignItems: 'center', marginTop: 6 },
+  buttonText: { color: '#fff', fontWeight: '600' },
+  link: { color: colors.primary, textAlign: 'center', marginTop: 14 },
 });
-
-export default SignupScreen;
