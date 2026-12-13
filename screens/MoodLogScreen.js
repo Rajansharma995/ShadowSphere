@@ -19,10 +19,17 @@ export default function MoodLogScreen({ onMoodSaved }) {
 
   const canSave = useMemo(() => selectedMood && note.trim().length > 0, [selectedMood, note]);
 
-  const handleSave = () => {
-    if (!selectedMood) return;
+  const [saving, setSaving] = useState(false);
 
-    onMoodSaved?.(selectedMood, note);
+  const handleSave = async () => {
+    if (!selectedMood || saving) return;
+    setSaving(true);
+    const res = await onMoodSaved?.(selectedMood, note);
+    setSaving(false);
+    if (res && !res.ok) {
+      notify('Not saved', res.message);
+      return;
+    }
     notify('Saved', 'Your mood check-in has been added to Insights.');
     setNote('');
   };
@@ -73,7 +80,7 @@ export default function MoodLogScreen({ onMoodSaved }) {
         <TouchableOpacity
           style={[styles.saveBtn, !canSave && styles.saveBtnDisabled]}
           onPress={handleSave}
-          disabled={!canSave}
+          disabled={!canSave || saving}
           activeOpacity={0.9}
         >
           <Ionicons name="checkmark-circle-outline" size={18} color="#fff" />

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFonts, Fraunces_600SemiBold } from "@expo-google-fonts/fraunces";
 import {
   Figtree_400Regular,
@@ -20,10 +19,15 @@ import LoginScreen from "./screens/LoginScreen";
 import SignupScreen from "./screens/SignupScreen";
 import { colors } from "./theme/colors";
 import { fonts } from "./theme/fonts";
+import { api, saveToken, loadToken, clearToken } from "./utils/api";
 
-const STORAGE_KEYS = {
-  USERS: "shadowsphere_users", // registered users list
-};
+// Turn a mood row from the database into what the screens use
+const toMoodEntry = (row) => ({
+  id: row.id,
+  mood: row.mood,
+  note: row.note || "",
+  timestamp: new Date(row.created_at).getTime(),
+});
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -35,126 +39,101 @@ export default function App() {
   });
 
   // Auth state
+  const [checkingLogin, setCheckingLogin] = useState(true); // true while we check a saved login
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authMode, setAuthMode] = useState("login"); // 'login' | 'signup'
-  const [user, setUser] = useState(null); // { name, email }
-
-  // Registered users (local)
-  const [registeredUsers, setRegisteredUsers] = useState([]); // [{email,name,password,createdAt}]
+  const [user, setUser] = useState(null); // { id, name, email }
 
   // Tabs
   const [activeTab, setActiveTab] = useState("Home");
 
-  // Shared app data
-  const [lastMood, setLastMood] = useState(null);
+  // Data from the database
+  const [moodHistory, setMoodHistory] = useState([]);
   const [reflectionCount, setReflectionCount] = useState(0);
   const [lastTool, setLastTool] = useState(null);
-  const [moodHistory, setMoodHistory] = useState([]);
   const [chatHistory, setChatHistory] = useState([]);
+  const lastMood = moodHistory.length ? moodHistory[moodHistory.length - 1].mood : null;
 
+  const clearData = () => {
+    setMoodHistory([]);
+    setReflectionCount(0);
+    setLastTool(null);
+    setChatHistory([]);
+  };
+
+  // Load everything for the logged-in user. Returns false if the login is no longer valid.
+  const loadData = async () => {
+    const res = await api("data");
+    if (!res.ok) return false;
+    const d = res.data;
+    setUser(d.user);
+    setMoodHistory((d.moods || []).map(toMoodEntry));
+    setReflectionCount(d.moodCount || 0);
+    setLastTool(d.lastTool || null);
+    setChatHistory(
+      (d.chat || []).map((m) => ({ id: String(m.id), role: m.role, content: m.content }))
+    );
+    return true;
+  };
+
+  // On start: if a login is saved, stay logged in after a refresh
   useEffect(() => {
     (async () => {
-      try {
-        const usersJson = await AsyncStorage.getItem(STORAGE_KEYS.USERS);
-        const users = usersJson ? JSON.parse(usersJson) : [];
-        setRegisteredUsers(Array.isArray(users) ? users : []);
-      } catch (e) {
-        setRegisteredUsers([]);
+      const token = await loadToken();
+      if (token) {
+        const ok = await loadData();
+        if (ok) setIsAuthenticated(true);
+        else await clearToken();
       }
-      setIsAuthenticated(false);
-      setUser(null);
-      setAuthMode("login");
-      setActiveTab("Home");
+      setCheckingLogin(false);
     })();
   }, []);
 
-  const handleMoodSaved = (mood, note) => {
-    setLastMood(mood);
-    setReflectionCount((prev) => prev + 1);
-    setMoodHistory((prev) => {
-      const newEntry = {
-        id: Date.now(),
-        mood,
-        note: note || "",
-        timestamp: Date.now(),
-      };
-      return [...prev, newEntry].slice(-7);
-    });
-  };
-
-  const handleToolSelect = (toolName) => setLastTool(toolName);
-
-  // Chat
-  const handleChatSaved = (messages) => {
-    setChatHistory(
-      (messages || []).map((m) => ({
-        id: m.id || Date.now(),
-        role: m.role,
-        content: m.content,
-        timestamp: Date.now(),
-      }))
-    );
+  const startSession = async (token) => {
+    await saveToken(token);
+    await loadData();
+    setIsAuthenticated(true);
+    setActiveTab("Home");
   };
 
   const handleSignup = async ({ name, email, password }) => {
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanName = name.trim() || "Shadow Explorer";
-
-    const alreadyExists = registeredUsers.some(
-      (u) => u.email.toLowerCase() === cleanEmail
-    );
-
-    if (alreadyExists) {
-      return { ok: false, message: "This email is already registered. Please login." };
-    }
-
-    const newUser = {
-      email: cleanEmail,
-      name: cleanName,
-      password: password, // (simple local prototype)
-      createdAt: Date.now(),
-    };
-
-    const updated = [...registeredUsers, newUser];
-    setRegisteredUsers(updated);
-    await AsyncStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(updated));
-    setAuthMode("login");
-    setIsAuthenticated(false);
-    setUser(null);
-
+    const res = await api("signup", { method: "POST", body: { name, email, password } });
+    if (!res.ok) return { ok: false, message: res.data.error || "Something went wrong." };
+    await startSession(res.data.token);
     return { ok: true };
   };
+
   const handleLogin = async ({ email, password }) => {
-    const cleanEmail = email.trim().toLowerCase();
-
-    const found = registeredUsers.find(
-      (u) => u.email.toLowerCase() === cleanEmail
-    );
-    if (!found) {
-      return { ok: false, message: "Email not verified. Please sign up first." };
-    }
-    if (found.password !== password) {
-      return { ok: false, message: "Incorrect password. Please try again." };
-    }
-
-    setUser({ email: found.email, name: found.name });
-    setIsAuthenticated(true);
-    setActiveTab("Home");
+    const res = await api("login", { method: "POST", body: { email, password } });
+    if (!res.ok) return { ok: false, message: res.data.error || "Something went wrong." };
+    await startSession(res.data.token);
     return { ok: true };
   };
 
-  const handleLogout = () => {
-    // Clear this session's data so the next person doesn't see it
-    setLastMood(null);
-    setReflectionCount(0);
-    setLastTool(null);
-    setMoodHistory([]);
-    setChatHistory([]);
-    setIsAuthenticated(false);
+  const handleLogout = async () => {
+    await clearToken();
+    clearData();
     setUser(null);
+    setIsAuthenticated(false);
     setAuthMode("login");
     setActiveTab("Home");
   };
+
+  const handleMoodSaved = async (mood, note) => {
+    const res = await api("moods", { method: "POST", body: { mood, note } });
+    if (!res.ok) return { ok: false, message: res.data.error || "Could not save." };
+    setMoodHistory((prev) => [...prev, toMoodEntry(res.data.mood)].slice(-30));
+    setReflectionCount((prev) => prev + 1);
+    return { ok: true };
+  };
+
+  const handleToolSelect = (toolName) => {
+    setLastTool(toolName);
+    api("tools", { method: "POST", body: { tool: toolName } }); // saved in the background
+  };
+
+  // Chat screen keeps this up to date so the conversation survives switching tabs
+  const handleChatSaved = (messages) => setChatHistory(messages || []);
 
   const renderScreen = () => {
     if (!isAuthenticated) {
@@ -210,7 +189,7 @@ export default function App() {
   };
 
   // Wait for the fonts so text doesn't flash in the default font
-  if (!fontsLoaded) {
+  if (!fontsLoaded || checkingLogin) {
     return <View style={styles.appContainer} />;
   }
 

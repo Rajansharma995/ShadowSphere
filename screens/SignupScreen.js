@@ -8,6 +8,7 @@ export default function SignupScreen({ onSignup, onSwitchToLogin }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const submit = async () => {
     if (!email.trim() || !password.trim()) {
@@ -15,19 +16,21 @@ export default function SignupScreen({ onSignup, onSwitchToLogin }) {
       return;
     }
 
+    if (busy) return;
+    setBusy(true);
     const res = await onSignup({ name, email, password });
+    setBusy(false);
     if (!res?.ok) {
       notify("Signup failed", res?.message || "Something went wrong.");
       return;
     }
 
-    notify("Success ✅", "You are registered! Now login with your email.");
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Create your account ✨</Text>
-      <Text style={styles.sub}>Register once, then you can login anytime.</Text>
+      <Text style={styles.sub}>Your check-ins and chats are saved to your account.</Text>
 
       <TextInput
         value={name}
@@ -50,14 +53,14 @@ export default function SignupScreen({ onSignup, onSwitchToLogin }) {
       <TextInput
         value={password}
         onChangeText={setPassword}
-        placeholder="Password"
+        placeholder="Password (at least 8 characters)"
         placeholderTextColor={colors.textSubtle}
         secureTextEntry
         style={styles.input}
       />
 
-      <TouchableOpacity style={styles.primaryBtn} onPress={submit}>
-        <Text style={styles.primaryText}>Sign up</Text>
+      <TouchableOpacity style={[styles.primaryBtn, busy && { opacity: 0.6 }]} onPress={submit} disabled={busy}>
+        <Text style={styles.primaryText}>{busy ? "Please wait…" : "Sign up"}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity onPress={onSwitchToLogin} style={styles.linkBtn}>

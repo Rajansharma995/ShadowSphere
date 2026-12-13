@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { colors } from "../theme/colors";
 import { fonts } from "../theme/fonts";
+import { api } from "../utils/api";
 
 const INITIAL = [
   {
@@ -22,87 +23,42 @@ const INITIAL = [
 
 export default function ShadowChatScreen({ initialMessages, onChatSaved }) {
   // Keep the conversation when you switch tabs and come back
-  const [messages, setMessages] = useState(
-    initialMessages && initialMessages.length ? initialMessages : INITIAL
-  );
+  // The greeting always shows first, followed by the saved conversation
+  const [messages, setMessages] = useState([...INITIAL, ...(initialMessages || [])]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const listRef = useRef(null);
-
-  // Web (live site and `netlify dev`): same origin, so a relative path works.
-  // Phone app: set EXPO_PUBLIC_API_BASE to your live site, e.g. https://shadowsphere.netlify.app
-  // If the page was opened from Expo directly (port 8081), send chat to netlify dev on 8888.
-  const API_BASE =
-    process.env.EXPO_PUBLIC_API_BASE ??
-    (Platform.OS === "web" && typeof window !== "undefined" && window.location.port === "8081"
-      ? "http://localhost:8888"
-      : "");
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 
   const sendMessage = async () => {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
 
-    const userMsg = {
-      id: String(Date.now()),
-      role: "user",
-      content: trimmed,
-    };
-
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
-    onChatSaved?.(nextMessages);
+    const userMsg = { id: `u${Date.now()}`, role: "user", content: trimmed };
+    const withUser = [...messages, userMsg];
+    setMessages(withUser);
     setText("");
     setLoading(true);
 
-    try {
-      const payload = {
-        messages: nextMessages.map((m) => ({
-          role: m.role,
-          content: m.content,
-        })),
-      };
+    // The server already has the earlier messages, so only the new one is sent
+    const res = await api("chat", { method: "POST", body: { message: trimmed } });
+    setLoading(false);
 
-      const res = await fetch(`${API_BASE}/.netlify/functions/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      await sleep(600);
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.details || data?.error || "Request failed");
-
-      const assistantMsg = {
-        id: String(Date.now() + 1),
-        role: "assistant",
-        content: data.reply,
-      };
-
-      setMessages((prev) => {
-        const updated = [...prev, assistantMsg];
-        onChatSaved?.(updated);
-        return updated;
-      });
-
-      // scroll to bottom
-      setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
-    } catch (e) {
-      const errorMsg = {
-        id: String(Date.now() + 1),
-        role: "assistant",
-        content: "Sorry, I couldn't reach Shadow right now. Please try again in a moment.",
-      };
-      setMessages((prev) => {
-        const updated = [...prev, errorMsg];
-        onChatSaved?.(updated);
-        return updated;
-    });
-
-    } finally {
-      setLoading(false);
+    if (res.ok) {
+      const updated = [...withUser, { id: `a${Date.now()}`, role: "assistant", content: res.data.reply }];
+      setMessages(updated);
+      onChatSaved?.(updated.filter((m) => m.id !== INITIAL[0].id));
+    } else {
+      // Shown here only; not saved, so it won't come back after a refresh
+      setMessages([
+        ...withUser,
+        {
+          id: `e${Date.now()}`,
+          role: "assistant",
+          content: "Sorry, I couldn't reach Shadow right now. Please try again in a moment.",
+        },
+      ]);
     }
+    setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
   };
 
   const renderItem = ({ item }) => {
@@ -123,6 +79,10 @@ export default function ShadowChatScreen({ initialMessages, onChatSaved }) {
       keyboardVerticalOffset={80}
     >
       <Text style={styles.title}>ShadowChat</Text>
+      <Text style={styles.disclaimer}>
+        Shadow is an AI companion, not a substitute for professional help. In a crisis, call
+        Lifeline on 13 11 14 or 000 in an emergency.
+      </Text>
 
       <FlatList
         ref={listRef}
@@ -173,6 +133,14 @@ const styles = StyleSheet.create({
     color: colors.textMain,
     paddingHorizontal: 18,
     marginBottom: 8,
+  },
+  disclaimer: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.textSubtle,
+    paddingHorizontal: 18,
+    marginBottom: 10,
   },
   list: { paddingHorizontal: 18, paddingBottom: 12, gap: 10 },
 

@@ -7,6 +7,7 @@ import { fonts } from "../theme/fonts";
 export default function LoginScreen({ onLogin, onSwitchToSignup }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const submit = async () => {
     if (!email.trim() || !password.trim()) {
@@ -14,7 +15,10 @@ export default function LoginScreen({ onLogin, onSwitchToSignup }) {
       return;
     }
 
+    if (busy) return;
+    setBusy(true);
     const res = await onLogin({ email, password });
+    setBusy(false);
     if (!res?.ok) {
       notify("Login failed", res?.message || "Something went wrong.");
       return;
@@ -46,8 +50,8 @@ export default function LoginScreen({ onLogin, onSwitchToSignup }) {
         style={styles.input}
       />
 
-      <TouchableOpacity style={styles.primaryBtn} onPress={submit}>
-        <Text style={styles.primaryText}>Login</Text>
+      <TouchableOpacity style={[styles.primaryBtn, busy && { opacity: 0.6 }]} onPress={submit} disabled={busy}>
+        <Text style={styles.primaryText}>{busy ? "Please wait…" : "Login"}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity onPress={onSwitchToSignup} style={styles.linkBtn}>
