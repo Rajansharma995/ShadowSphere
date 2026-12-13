@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView } from 'react-native';
+import { notify } from '../utils/notify';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
+import { fonts } from "../theme/fonts";
 
 const moods = [
   { label: 'Great', icon: 'sunny-outline' },
@@ -21,12 +23,12 @@ export default function MoodLogScreen({ onMoodSaved }) {
     if (!selectedMood) return;
 
     onMoodSaved?.(selectedMood, note);
-    Alert.alert('Saved ', 'Your mood check-in has been added to Insights.');
+    notify('Saved', 'Your mood check-in has been added to Insights.');
     setNote('');
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Mood Log</Text>
       <Text style={styles.subtitle}>Quick check-in for today</Text>
 
@@ -82,7 +84,7 @@ export default function MoodLogScreen({ onMoodSaved }) {
           Tip: even 1–2 sentences is enough. Your notes help Insights show patterns.
         </Text>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -90,15 +92,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    paddingTop: 40,
+  },
+  content: {
+    paddingTop: 55,
     paddingHorizontal: 20,
+    paddingBottom: 24,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
+    fontFamily: fonts.title,
+    fontSize: 28,
     color: colors.textMain,
   },
   subtitle: {
+    fontFamily: fonts.regular,
     fontSize: 14,
     color: colors.textSubtle,
     marginTop: 4,
@@ -112,8 +118,8 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   cardTitle: {
+    fontFamily: fonts.semibold,
     fontSize: 15,
-    fontWeight: '600',
     color: colors.textMain,
     marginBottom: 12,
   },
@@ -139,14 +145,15 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   moodText: {
+    fontFamily: fonts.medium,
     fontSize: 13,
     color: colors.textMain,
-    fontWeight: '500',
   },
   moodTextActive: {
     color: '#fff',
   },
   inputLabel: {
+    fontFamily: fonts.regular,
     fontSize: 12,
     color: colors.textSubtle,
     marginTop: 6,
@@ -161,9 +168,10 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   textInput: {
+    fontFamily: fonts.regular,
     flex: 1,
     textAlignVertical: 'top',
-    fontSize: 14,
+    fontSize: 16,
     color: colors.textMain,
   },
   saveBtn: {
@@ -180,11 +188,12 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   saveText: {
+    fontFamily: fonts.bold,
     color: '#fff',
-    fontWeight: '700',
     fontSize: 14,
   },
   helper: {
+    fontFamily: fonts.regular,
     marginTop: 10,
     fontSize: 12,
     color: colors.textSubtle,

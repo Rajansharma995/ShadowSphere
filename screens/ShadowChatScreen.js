@@ -10,6 +10,7 @@ import {
   Platform,
 } from "react-native";
 import { colors } from "../theme/colors";
+import { fonts } from "../theme/fonts";
 
 const INITIAL = [
   {
@@ -19,14 +20,23 @@ const INITIAL = [
   },
 ];
 
-export default function ShadowChatScreen({ onChatSaved }) {
-  const [messages, setMessages] = useState(INITIAL);
+export default function ShadowChatScreen({ initialMessages, onChatSaved }) {
+  // Keep the conversation when you switch tabs and come back
+  const [messages, setMessages] = useState(
+    initialMessages && initialMessages.length ? initialMessages : INITIAL
+  );
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const listRef = useRef(null);
 
-  // Local Netlify Dev server
-  const API_BASE = "http://localhost:8888";
+  // Web (live site and `netlify dev`): same origin, so a relative path works.
+  // Phone app: set EXPO_PUBLIC_API_BASE to your live site, e.g. https://shadowsphere.netlify.app
+  // If the page was opened from Expo directly (port 8081), send chat to netlify dev on 8888.
+  const API_BASE =
+    process.env.EXPO_PUBLIC_API_BASE ??
+    (Platform.OS === "web" && typeof window !== "undefined" && window.location.port === "8081"
+      ? "http://localhost:8888"
+      : "");
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 
@@ -70,13 +80,22 @@ export default function ShadowChatScreen({ onChatSaved }) {
         content: data.reply,
       };
 
-      setMessages((prev) => [...prev, assistantMsg]);
+      setMessages((prev) => {
+        const updated = [...prev, assistantMsg];
+        onChatSaved?.(updated);
+        return updated;
+      });
 
       // scroll to bottom
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
     } catch (e) {
+      const errorMsg = {
+        id: String(Date.now() + 1),
+        role: "assistant",
+        content: "Sorry, I couldn't reach Shadow right now. Please try again in a moment.",
+      };
       setMessages((prev) => {
-        const updated = [...prev, assistantMsg];
+        const updated = [...prev, errorMsg];
         onChatSaved?.(updated);
         return updated;
     });
@@ -126,6 +145,13 @@ export default function ShadowChatScreen({ onChatSaved }) {
           placeholderTextColor={colors.textSubtle}
           style={styles.input}
           multiline
+          onKeyPress={(e) => {
+            // On a computer, Enter sends and Shift+Enter makes a new line
+            if (Platform.OS === "web" && e.nativeEvent.key === "Enter" && !e.nativeEvent.shiftKey) {
+              e.preventDefault();
+              sendMessage();
+            }
+          }}
         />
         <TouchableOpacity
           style={[styles.sendBtn, loading && { opacity: 0.6 }]}
@@ -142,8 +168,8 @@ export default function ShadowChatScreen({ onChatSaved }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background, paddingTop: 55 },
   title: {
-    fontSize: 18,
-    fontWeight: "700",
+    fontFamily: fonts.title,
+    fontSize: 28,
     color: colors.textMain,
     paddingHorizontal: 18,
     marginBottom: 8,
@@ -164,7 +190,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
 
-  bubbleText: { fontSize: 14, lineHeight: 19 },
+  bubbleText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19 },
   userText: { color: "#fff" },
   assistantText: { color: colors.textMain },
 
@@ -179,6 +205,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
   },
   input: {
+    fontFamily: fonts.regular,
     flex: 1,
     minHeight: 44,
     maxHeight: 120,
@@ -188,6 +215,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     color: colors.textMain,
+    fontSize: 16,
     backgroundColor: colors.background,
   },
   sendBtn: {
@@ -198,12 +226,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  sendText: { color: "#fff", fontWeight: "700" },
+  sendText: { fontFamily: fonts.bold, color: "#fff" },
   typingRow: {
   paddingHorizontal: 18,
   paddingBottom: 8,
 },
 typingText: {
+  fontFamily: fonts.regular,
   color: colors.textSubtle,
   fontSize: 13,
   fontStyle: "italic",

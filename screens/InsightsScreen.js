@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
+import { fonts } from "../theme/fonts";
 
 const moodScores = {
   Great: 5,
@@ -180,11 +181,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
+    fontFamily: fonts.title,
+    fontSize: 28,
     color: colors.textMain,
   },
   subtitle: {
+    fontFamily: fonts.regular,
     fontSize: 14,
     color: colors.textSubtle,
     marginTop: 4,
@@ -205,11 +207,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   panelTitle: {
+    fontFamily: fonts.semibold,
     fontSize: 14,
-    fontWeight: '600',
     color: colors.textMain,
   },
   emptyText: {
+    fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.textSubtle,
     paddingVertical: 16,
@@ -234,27 +237,31 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   barDay: {
+    fontFamily: fonts.regular,
     marginTop: 6,
     fontSize: 11,
     color: colors.textSubtle,
   },
   caption: {
+    fontFamily: fonts.regular,
     marginTop: 10,
     fontSize: 12,
     color: colors.textSubtle,
   },
   bigValue: {
+    fontFamily: fonts.title,
     fontSize: 22,
-    fontWeight: '700',
     color: colors.textMain,
     marginBottom: 8,
   },
   noteText: {
+    fontFamily: fonts.regular,
     fontSize: 14,
     color: colors.textMain,
     lineHeight: 20,
   },
   muted: {
+    fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.textSubtle,
     lineHeight: 18,
@@ -278,14 +285,14 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   statLabel: {
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textSubtle,
-    fontWeight: '600',
   },
   statValue: {
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMain,
-    fontWeight: '600',
     lineHeight: 18,
   },
 });

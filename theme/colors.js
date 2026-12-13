@@ -1,9 +1,9 @@
 export const colors = {
-  background: '#F9FAFB',
+  background: '#F5F1EA',
   card: '#FFFFFF',
-  border: '#E5E7EB',
-  primary: '#2563EB',
-  textMain: '#111827',
-  textSubtle: '#6B7280',
-  navInactive: '#9CA3AF',
+  border: '#E6DFD3',
+  primary: '#1F3A5F',
+  textMain: '#2B2A27',
+  textSubtle: '#6B655C',
+  navInactive: '#A39C91',
 };

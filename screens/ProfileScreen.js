@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
+import { fonts } from "../theme/fonts";
 
 export default function ProfileScreen({
   user,
@@ -19,7 +20,7 @@ export default function ProfileScreen({
   const toolText = lastTool || 'None yet';
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Profile</Text>
       <Text style={styles.subtitle}>Your account & progress</Text>
 
@@ -74,7 +75,7 @@ export default function ProfileScreen({
         <Ionicons name="log-out-outline" size={18} color="#fff" />
         <Text style={styles.logoutText}>Logout</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -106,15 +107,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  content: {
     paddingTop: 55,
     paddingHorizontal: 20,
+    paddingBottom: 24,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
+    fontFamily: fonts.title,
+    fontSize: 28,
     color: colors.textMain,
   },
   subtitle: {
+    fontFamily: fonts.regular,
     fontSize: 14,
     color: colors.textSubtle,
     marginTop: 4,
@@ -140,11 +145,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   name: {
+    fontFamily: fonts.bold,
     fontSize: 16,
-    fontWeight: '700',
     color: colors.textMain,
   },
   email: {
+    fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.textSubtle,
     marginTop: 2,
@@ -177,19 +183,19 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   statLabel: {
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textSubtle,
-    fontWeight: '600',
   },
   statValue: {
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textMain,
-    fontWeight: '700',
   },
   wideValue: {
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMain,
-    fontWeight: '600',
     lineHeight: 18,
   },
 
@@ -205,6 +211,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   tipText: {
+    fontFamily: fonts.regular,
     flex: 1,
     fontSize: 13,
     color: colors.textSubtle,
@@ -222,8 +229,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   logoutText: {
+    fontFamily: fonts.bold,
     color: '#fff',
-    fontWeight: '800',
     fontSize: 14,
   },
 });

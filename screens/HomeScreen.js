@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../theme/colors';
+import { fonts } from "../theme/fonts";
 
 // onNavigate comes from App.js 
 const HomeScreen = ({ onNavigate }) => {
@@ -47,17 +48,19 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   title: {
-    fontSize: 24,
-    fontWeight: '600',
+    fontFamily: fonts.title,
+    fontSize: 32,
     color: colors.textMain,
     marginBottom: 4,
   },
   subtitle: {
+    fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.textSubtle,
     marginBottom: 16,
   },
   prompt: {
+    fontFamily: fonts.regular,
     fontSize: 14,
     color: colors.textSubtle,
   },
@@ -77,6 +80,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: {
+    fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.textMain,
   },
