@@ -1,50 +1,71 @@
-# Welcome to your Expo app 👋
+🌙 ShadowSphere
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An AI wellbeing companion. Log your mood, see your week at a glance, and talk things through with Shadow.
 
-## Get started
+🔗 Live app: shadowsphere.netlify.app
 
-1. Install dependencies
+✨ Features
+Mood check-ins: log how you feel (Great → Awful) with an optional note.
+Insights: a weekly mood chart, your latest check-in and your last used tool.
+ShadowChat: a calm AI companion (OpenAI) that remembers your conversation.
+Wellbeing tools: guided breathing, reflection prompts and 5-4-3-2-1 grounding.
+Real accounts: sign up and log in from any device; your data stays saved.
+Safety first: if someone mentions self-harm or danger, Shadow responds with care and points to Lifeline (13 11 14) and 000. The chat screen also shows that Shadow is not a substitute for professional help.
+🛠 Tech stack
+Layer	Technology
+Front end	React Native, Expo (web export)
+Back end	Netlify Functions (serverless Node.js)
+Database	Neon (serverless PostgreSQL)
+Auth	bcrypt password hashing, JWT tokens
+AI	OpenAI Responses API (gpt-4.1-mini)
+Hosting	Netlify, deployed automatically from GitHub
+🧱 How it works
+React Native app  ──HTTPS──►  Netlify Functions  ──►  Neon Postgres
+                                   │
+                                   └──►  OpenAI API
+The app never holds the OpenAI key. Only the server-side functions do.
+Each request carries a JWT; functions check it before reading or writing data, so users only ever see their own moods and chats.
+Before each reply, the chat function loads the user's recent messages from the database so Shadow keeps the conversation's context.
+API endpoints (/.netlify/functions/…)
+Function	Method	Purpose
+signup	POST	Create an account (password hashed with bcrypt)
+login	POST	Check credentials, return a JWT
+data	GET	Load the user, recent moods, chat history and last tool
+moods	POST	Save a mood check-in
+tools	POST	Record a wellbeing tool use
+chat	POST	Send a message to Shadow, save both sides
+🚀 Run it locally
 
-   ```bash
-   npm install
-   ```
+You need: Node.js 20+, a free Neon database and an OpenAI API key.
 
-2. Start the app
+Clone and install
+bash
+git clone https://github.com/Rajansharma995/ShadowSphere.git
+cd ShadowSphere
+npm install
+Create the database tables. Open the Neon SQL Editor, paste in db/schema.sql and run it.
+Add your secrets. Copy .env.example to .env and fill it in:
+OPENAI_API_KEY=your-openai-key
+DATABASE_URL=your-neon-connection-string
+JWT_SECRET=a-long-random-string   # make one with: openssl rand -hex 32
+Start the app with its functions
+bash
+npx netlify dev
 
-   ```bash
-   npx expo start
-   ```
+Open http://localhost:8888.
 
-In the output, you'll find options to open the app in a
+📁 Project structure
+App.js                  App shell, login state, tab navigation
+screens/                Home, Mood Log, ShadowChat, Insights, Tools, Profile, Login, Signup
+theme/                  Colours and fonts
+utils/api.js            Calls the Netlify functions, stores the login token
+netlify/functions/      Serverless API: signup, login, data, moods, tools, chat
+netlify/lib/            Shared database, auth and response helpers
+db/schema.sql           Database tables
+🗺 Roadmap
+[ ] Give Shadow memory of mood logs so it can notice patterns over time
+[ ] Weekly mood summary written by AI
+[ ] Native iOS and Android builds with Expo EAS
+⚠️ Disclaimer
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+ShadowSphere is a portfolio project and is not a medical or crisis service. If you are in Australia and need support, call Lifeline on 13 11 14 or text 0477 13 11 14. In an emergency, call 000.
